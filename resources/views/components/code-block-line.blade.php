@@ -1,0 +1,1 @@
+<span data-slot="code-block-line" data-variant="{{ $variant }}" {{ $attributes->twMerge([$classes()]) }}><span data-slot="code-block-line-content" class="min-w-0">{{ $slot->isEmpty() ? "\n" : $slot }}</span></span>

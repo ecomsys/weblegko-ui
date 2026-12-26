@@ -1,0 +1,1 @@
+<div role="separator" aria-orientation="{{ $orientation }}" data-slot="sidebar-separator" data-sidebar="separator" data-orientation="{{ $orientation }}" {{ $attributes->twMerge(['mx-2 shrink-0 bg-sidebar-border data-horizontal:h-px data-horizontal:w-auto data-vertical:h-auto data-vertical:w-px']) }}></div>

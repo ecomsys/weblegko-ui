@@ -1,0 +1,1 @@
+<div data-slot="accordion" x-data="{{ $alpine('uiAccordion', ['type' => $type, 'collapsible' => $collapsible, 'value' => $value]) }}" x-on:keydown="onKeydown($event)" {{ $attributes->twMerge(['flex w-full flex-col']) }}>{{ $slot }}</div>

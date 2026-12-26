@@ -1,0 +1,1 @@
+<button type="button" data-slot="dropdown-menu-item" role="menuitem" tabindex="-1" data-variant="{{ $variant }}" @if ($inset) data-inset @endif @if ($disabled) data-disabled="true" disabled @endif x-on:click="select()" x-on:mouseenter="$el.focus()" {{ $attributes->twMerge([$classes()]) }}>{{ $slot }}</button>

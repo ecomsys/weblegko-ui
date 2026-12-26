@@ -1,0 +1,3 @@
+<div data-slot="carousel-content" class="overflow-hidden group-data-[orientation=vertical]/carousel:h-full">
+    <div x-ref="track" data-slot="carousel-track" {{ $attributes->twMerge(['no-scrollbar flex -ml-[var(--carousel-gap)] snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth group-data-[orientation=vertical]/carousel:-ml-0 group-data-[orientation=vertical]/carousel:-mt-[var(--carousel-gap)] group-data-[orientation=vertical]/carousel:flex-col group-data-[orientation=vertical]/carousel:snap-y group-data-[orientation=vertical]/carousel:overflow-x-hidden group-data-[orientation=vertical]/carousel:overflow-y-auto group-data-[orientation=vertical]/carousel:h-full']) }}>{{ $slot }}</div>
+</div>

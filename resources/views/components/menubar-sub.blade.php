@@ -1,0 +1,1 @@
+<div data-slot="menubar-sub" x-data="uiMenubarSub" x-on:pointerenter="onPointerEnter($event)" x-on:pointerleave="onPointerLeave($event)" x-on:ui-menubar-sub-close="closeSubmenu()" {{ $attributes->twMerge(['relative']) }}>{{ $slot }}</div>

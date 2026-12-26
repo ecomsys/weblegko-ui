@@ -1,0 +1,1 @@
+<div data-slot="questionnaire-error" role="alert" data-message="{{ $attributes->get('message') }}" hidden {{ $attributes->except('message')->twMerge(['mt-2 text-sm text-destructive']) }}>{{ $slot }}</div>

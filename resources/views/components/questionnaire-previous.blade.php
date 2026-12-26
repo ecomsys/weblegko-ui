@@ -1,0 +1,1 @@
+<button type="button" data-slot="questionnaire-previous" x-on:click="previous()" {{ $attributes->twMerge([$classes(), 'col-start-1 row-start-1 min-h-11 justify-self-start sm:min-h-0']) }}>{{ $slot->isEmpty() ? 'Previous' : $slot }}</button>

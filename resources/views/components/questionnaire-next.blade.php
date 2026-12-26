@@ -1,0 +1,1 @@
+<button type="button" data-slot="questionnaire-next" x-on:click="next()" {{ $attributes->twMerge([$classes(), 'col-start-3 row-start-1 min-h-11 justify-self-end sm:min-h-0']) }}>{{ $slot->isEmpty() ? 'Next' : $slot }}</button>

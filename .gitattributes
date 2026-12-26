@@ -1,0 +1,19 @@
+# Normalize line endings in the Git repository.
+* text=auto eol=lf
+
+# Files and directories that are not needed in Composer distribution archives.
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.github export-ignore
+/tests export-ignore
+/phpunit.xml export-ignore
+/phpunit.xml.dist export-ignore
+/.phpunit.cache export-ignore
+/phpunit.cache export-ignore
+/composer.lock export-ignore
+/vendor export-ignore
+/.idea export-ignore
+/.vscode export-ignore
+/.editorconfig export-ignore
+*.log export-ignore
+.DS_Store export-ignore

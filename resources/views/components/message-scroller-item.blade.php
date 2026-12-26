@@ -1,0 +1,1 @@
+<div data-slot="message-scroller-item" @if ($messageId) data-message-id="{{ $messageId }}" @endif @if ($scrollAnchor) data-scroll-anchor="true" @endif {{ $attributes->twMerge(['min-w-0 shrink-0 [contain-intrinsic-size:auto_10rem] [content-visibility:auto]']) }}>{{ $slot }}</div>

@@ -1,0 +1,1 @@
+<div data-slot="questionnaire-title" {{ $attributes->twMerge(['font-heading text-base leading-snug font-medium text-pretty [&:not(:has(~[data-slot=questionnaire-description]))]:mb-4']) }}>{{ $slot }}</div>

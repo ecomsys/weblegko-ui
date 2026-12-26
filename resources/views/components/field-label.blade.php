@@ -1,0 +1,1 @@
+<label data-slot="field-label" {{ $attributes->twMerge(['group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50 data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50']) }}>{{ $slot }}</label>

@@ -1,0 +1,1 @@
+<div data-slot="popover" x-data="{{ $alpine('uiPopover', array_filter(['open' => $open])) }}" x-on:click.outside="if (! isInside($event.target)) hide()" x-on:focusout="onFocusOut($event)" x-on:keydown.escape.window="hideAndFocus()" {{ $attributes->twMerge(['relative inline-block']) }}>{{ $slot }}</div>

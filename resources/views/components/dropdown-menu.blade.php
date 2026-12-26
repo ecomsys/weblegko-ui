@@ -1,0 +1,1 @@
+<div data-slot="dropdown-menu" x-data="uiDropdown" x-on:click.outside="if (! isInside($event.target)) hide()" x-on:keydown="onKeydown($event)" {{ $attributes->twMerge(['relative inline-block']) }}>{{ $slot }}</div>

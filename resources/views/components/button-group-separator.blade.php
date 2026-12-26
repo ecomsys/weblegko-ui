@@ -1,0 +1,1 @@
+<div role="separator" aria-orientation="{{ $orientation }}" data-slot="button-group-separator" data-orientation="{{ $orientation }}" {{ $attributes->twMerge(['relative shrink-0 self-stretch bg-input data-horizontal:mx-[0.0625rem] data-horizontal:h-px data-horizontal:w-auto data-vertical:my-[0.0625rem] data-vertical:h-auto data-vertical:w-px']) }}></div>

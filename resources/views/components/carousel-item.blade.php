@@ -1,0 +1,1 @@
+<div role="group" aria-roledescription="slide" data-slot="carousel-item" {{ $attributes->twMerge(['min-w-0 shrink-0 grow-0 basis-full pl-[var(--carousel-gap)] group-data-[orientation=vertical]/carousel:pt-[var(--carousel-gap)] group-data-[orientation=vertical]/carousel:pl-0']) }}>{{ $slot }}</div>

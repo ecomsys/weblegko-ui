@@ -1,0 +1,1 @@
+<div data-slot="tabs" data-orientation="{{ $orientation }}" x-data="{{ $alpine('uiTabs', ['value' => (string) ($value ?? ''), 'orientation' => $orientation]) }}" {{ $attributes->twMerge(['group/tabs flex gap-2 data-horizontal:flex-col data-vertical:flex-row']) }}>{{ $slot }}</div>

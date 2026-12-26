@@ -1,0 +1,12 @@
+<label data-slot="questionnaire-choice" data-type="{{ $type }}" data-shortcut="{{ $shortcut }}" data-disabled="{{ $disabled ? 'true' : 'false' }}"
+    {{ $attributes->twMerge(['group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start gap-2.5 rounded-lg border border-input bg-transparent px-3 py-2.5 text-start text-sm transition-colors outline-none select-none hover:bg-muted/50 has-[>input:focus-visible]:border-ring has-[>input:focus-visible]:ring-3 has-[>input:focus-visible]:ring-ring/50 has-[:checked]:border-primary/40 has-[:checked]:bg-muted dark:bg-input/20 dark:has-[:checked]:bg-muted data-[disabled=true]:pointer-events-none data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50']) }}>
+    <input type="{{ $type }}" @if ($name) name="{{ $name }}" @endif value="{{ $value }}" @checked($checked) @disabled($disabled) data-slot="questionnaire-choice-input" class="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0" />
+    <span aria-hidden="true" data-slot="questionnaire-choice-indicator" class="pointer-events-none relative flex size-4 shrink-0 translate-y-0.5 items-center justify-center rounded-[0.25rem] border border-input group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5 group-data-[type=radio]/questionnaire-choice:rounded-full group-has-[:checked]/questionnaire-choice:border-primary group-has-[:checked]/questionnaire-choice:bg-primary group-has-[:checked]/questionnaire-choice:text-primary-foreground dark:bg-input/30 dark:group-has-[:checked]/questionnaire-choice:bg-primary">
+        <span data-slot="questionnaire-choice-indicator-dot" class="hidden size-2 rounded-full bg-primary-foreground group-has-[:checked]/questionnaire-choice:block group-data-[type=checkbox]/questionnaire-choice:hidden"></span>
+        <span data-slot="questionnaire-choice-indicator-check" class="hidden size-3.5 group-has-[:checked]/questionnaire-choice:block group-data-[type=radio]/questionnaire-choice:hidden"><x-ui::icon name="check" class="size-3.5" /></span>
+    </span>
+    <span data-slot="questionnaire-choice-label" class="flex min-w-0 flex-1 flex-col gap-0.5 leading-snug">{{ $slot }}</span>
+    @if ($shortcut)
+        <span data-slot="questionnaire-choice-shortcut" class="pointer-events-none ms-auto flex size-5 shrink-0 translate-y-0.5 items-center justify-center rounded-md border border-input bg-background font-mono text-[0.625rem] leading-none font-medium text-muted-foreground">{{ $shortcut }}</span>
+    @endif
+</label>

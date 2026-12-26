@@ -1,0 +1,1 @@
+<div data-slot="attachment-group" x-data="uiAttachmentGroup" {{ $attributes->twMerge(['no-scrollbar flex w-full max-w-full min-w-0 scroll-fade-x gap-3 overflow-x-auto overscroll-x-contain py-1 *:data-[slot=attachment]:flex-none']) }}>{{ $slot }}</div>

@@ -1,0 +1,1 @@
+<fieldset data-slot="questionnaire-item" data-name="{{ $name }}" data-required="{{ $required ? 'true' : 'false' }}" data-skippable="{{ $skippable ? 'true' : 'false' }}" {{ $attributes->twMerge(['flex min-w-0 flex-col gap-4 border-0 p-0 outline-none']) }}>{{ $slot }}</fieldset>

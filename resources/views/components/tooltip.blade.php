@@ -1,0 +1,1 @@
+<div data-slot="tooltip" x-data="{{ $alpine('uiTooltip', array_filter(['open' => $open])) }}" x-on:keydown.escape.window="hide()" x-on:ui-tooltip-refresh.window="refresh()" {{ $attributes->twMerge(['relative inline-block']) }}>{{ $slot }}</div>

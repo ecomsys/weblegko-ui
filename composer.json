@@ -1,0 +1,52 @@
+{
+    "name": "weblegko/ui",
+    "description": "Weblegko UI — Blade UI component library for WordPress, Sage 11 and Acorn 6, based on shadcn/ui design.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "wordpress",
+        "sage",
+        "acorn",
+        "blade",
+        "ui",
+        "components",
+        "shadcn"
+    ],
+    "require": {
+        "php": "^8.4",
+        "illuminate/support": "^13.0",
+        "illuminate/view": "^13.0",
+        "blade-ui-kit/blade-icons": "^1.9",
+        "mallardduck/blade-lucide-icons": "^2.0",
+        "tales-from-a-dev/tailwind-merge-php": "^0.5"
+    },
+    "require-dev": {
+        "pestphp/pest": "^4.0 || ^5.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Weblegko\\UI\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Weblegko\\UI\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "acorn": {
+            "providers": [
+                "Weblegko\\UI\\WeblegkoServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "pest"
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        },
+        "sort-packages": true
+    }
+}

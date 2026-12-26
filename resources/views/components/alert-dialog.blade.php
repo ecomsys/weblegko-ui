@@ -1,0 +1,1 @@
+<div data-slot="alert-dialog" x-data="{{ $alpine('uiDialog', ['open' => $open, 'closeOnBackdrop' => false]) }}" x-on:keydown.escape.window="if (open) hide()" {{ $attributes->twMerge(['contents']) }}>{{ $slot }}</div>

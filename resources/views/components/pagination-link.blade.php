@@ -1,0 +1,1 @@
+<a href="{{ $href ?? '#' }}" data-slot="pagination-link" data-active="{{ $isActive ? 'true' : 'false' }}" @if ($isActive) aria-current="page" @endif {{ $attributes->twMerge([$classes()]) }}>{{ $slot }}</a>

@@ -1,0 +1,4 @@
+<button type="button" data-slot="dropdown-menu-trigger" aria-haspopup="menu" x-ref="trigger" x-on:click="toggle($event)"
+    x-bind:aria-expanded="open ? 'true' : 'false'" x-bind:data-state="open ? 'open' : 'closed'"
+    x-on:keydown.arrow-down.prevent="show(true)" x-on:keydown.arrow-up.prevent="show(true)"
+    @disabled($disabled) {{ $attributes->twMerge(['inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-sm font-medium whitespace-nowrap transition-all outline-none select-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=\'size-\'])]:size-4']) }}>{{ $slot }}</button>

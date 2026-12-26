@@ -1,0 +1,4 @@
+<div role="option" tabindex="-1" data-slot="select-item" data-value="{{ $value }}" data-disabled="{{ $disabled ? 'true' : 'false' }}"
+    x-bind:aria-selected="selected === @js($value) ? 'true' : 'false'"
+    x-on:click="choose($el)" x-on:mouseenter="$el.focus()"
+    {{ $attributes->twMerge(['relative flex w-full cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-left text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=\'size-\'])]:size-4']) }}>{{ $slot }}<span data-slot="select-item-indicator" class="pointer-events-none absolute right-2 flex size-4 items-center justify-center" x-show="selected === @js($value)"><x-ui::icon name="check" class="size-4" /></span></div>
