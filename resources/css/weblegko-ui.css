@@ -554,6 +554,32 @@
     background: var(--ring);
 }
 
+/* Respect prefers-reduced-motion for Alpine collapse animations. */
+@media (prefers-reduced-motion: reduce) {
+    [x-collapse] {
+        transition: none !important;
+    }
+    [data-slot="accordion-trigger-icon"] {
+        transition: none !important;
+    }
+}
+
+/* Tabs content fade-in. */
+@keyframes ui-tabs-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+[data-slot="tabs-content"][data-state="active"] {
+    animation: ui-tabs-fade-in 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-slot="tabs-content"][data-state="active"] {
+        animation: none;
+    }
+}
+
 /* Tooltip arrow — positioned according to the resolved side. */
 [data-slot="tooltip-content"] [data-slot="tooltip-arrow"] {
     position: absolute;
