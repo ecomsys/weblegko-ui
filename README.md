@@ -408,7 +408,7 @@ wp acorn icons:clear
 
 ## Доступные компоненты
 
-Документация содержит 68 страниц компонентов и паттернов. Некоторые страницы описывают паттерны на основе других примитивов: Data Table строится на Table и Alpine, Toast использует Sonner, Typography — набор Tailwind-утилит, Direction — атрибут `dir`. Icon — служебный компонент для SVG.
+Документация содержит 70 страниц компонентов и паттернов. Некоторые страницы описывают паттерны на основе других примитивов: Data Table строится на Table и Alpine, Toast использует Sonner, Typography — набор Tailwind-утилит, Direction — атрибут `dir`. Icon — служебный компонент для SVG.
 
 ### Actions
 
@@ -441,6 +441,13 @@ wp acorn icons:clear
 | Calendar | [Calendar](https://ui.weblegko.ru/components/calendar/) |
 | Date Picker | [Date Picker](https://ui.weblegko.ru/components/date-picker/) |
 | Questionnaire | [Questionnaire](https://ui.weblegko.ru/components/questionnaire/) |
+
+### Weblegko Addons (Дополнительные компоненты / Addons)
+
+| Компонент | Документация |
+| --- | --- |
+| Time Picker | [Time Picker](https://ui.weblegko.ru/components/time-picker/) |
+| Date Time Picker | [Date Time Picker](https://ui.weblegko.ru/components/date-time-picker/) |
 
 ### Overlays
 

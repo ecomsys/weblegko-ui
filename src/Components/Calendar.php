@@ -13,6 +13,10 @@ class Calendar extends Component
         public int $weekStartsOn = 0,
         public bool $showOutsideDays = true,
         public array $disabled = [],
+        public string $mode = 'single',
+        public ?string $start = null,
+        public ?string $end = null,
+        public ?string $locale = null,
     ) {
     }
 }

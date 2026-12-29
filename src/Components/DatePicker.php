@@ -12,6 +12,10 @@ class DatePicker extends Component
         public ?string $min = null,
         public ?string $max = null,
         public bool $disabled = false,
+        public string $mode = 'single',
+        public ?string $start = null,
+        public ?string $end = null,
+        public ?string $locale = null,
     ) {
     }
 }

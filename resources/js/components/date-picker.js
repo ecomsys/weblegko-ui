@@ -13,11 +13,25 @@ export function registerDatePicker(Alpine) {
       rootEl?.dispatchEvent(new CustomEvent(name, { detail, bubbles: true }));
     };
 
+    const formatLabel = (iso, locale) => {
+      if (!iso) return '';
+      const match = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!match) return iso;
+      const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+      return new Intl.DateTimeFormat(locale || 'en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(date);
+    };
+
     return {
       open: !!options.open,
+      mode: options.mode === 'range' ? 'range' : 'single',
       value: options.value || '',
+      rangeStart: options.start || options.rangeStart || '',
+      rangeEnd: options.end || options.rangeEnd || '',
       placeholder: options.placeholder || 'Pick a date',
       disabled: !!options.disabled,
+      min: options.min || '',
+      max: options.max || '',
+      locale: options.locale || '',
 
       init() {
         rootEl = this.$el;
@@ -29,6 +43,7 @@ export function registerDatePicker(Alpine) {
           side: 'bottom',
           align: 'start',
           sideOffset: 0.375,
+          matchWidth: options.matchWidth ? 'width' : undefined,
           hideOffscreen: true,
           onDismiss: () => this.close(),
         });
@@ -43,12 +58,28 @@ export function registerDatePicker(Alpine) {
         return rootEl?.contains(target) || panelEl?.contains(target);
       },
 
+      get resolvedLocale() {
+        return this.locale || (typeof document !== 'undefined' ? document.documentElement?.lang : '') || 'en-US';
+      },
+
       get label() {
+        if (this.mode === 'range') {
+          if (this.rangeStart && this.rangeEnd) {
+            return `${formatLabel(this.rangeStart, this.resolvedLocale)} – ${formatLabel(this.rangeEnd, this.resolvedLocale)}`;
+          }
+          if (this.rangeStart) return formatLabel(this.rangeStart, this.resolvedLocale);
+          return '';
+        }
         if (!this.value) return '';
-        const match = String(this.value).match(/^(\d{4})-(\d{2})-(\d{2})/);
-        if (!match) return this.value;
-        const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-        return new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(date);
+        return formatLabel(this.value, this.resolvedLocale);
+      },
+
+      get rangeValue() {
+        if (this.mode === 'range') {
+          if (this.rangeStart && this.rangeEnd) return `${this.rangeStart}/${this.rangeEnd}`;
+          return this.rangeStart || '';
+        }
+        return this.value;
       },
 
       toggle() {
@@ -83,7 +114,21 @@ export function registerDatePicker(Alpine) {
       },
 
       pick(event) {
-        const value = event?.detail?.value;
+        const detail = event?.detail || {};
+        if (this.mode === 'range') {
+          const start = detail.start || detail.value || '';
+          const end = detail.end || '';
+          if (start) this.rangeStart = start;
+          if (end) this.rangeEnd = end;
+          if (this.rangeStart && this.rangeEnd) {
+            emit('ui-date-picker-change', { value: this.rangeValue, start: this.rangeStart, end: this.rangeEnd });
+            this.close(true);
+          } else {
+            emit('ui-date-picker-change', { value: this.rangeValue, start: this.rangeStart, end: this.rangeEnd });
+          }
+          return;
+        }
+        const value = detail.value;
         if (!value) return;
         this.value = value;
         this.close(true);

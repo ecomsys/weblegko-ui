@@ -18,6 +18,8 @@ import { registerSidebar } from './components/sidebar.js';
 import { registerDrawer } from './components/drawer.js';
 import { registerCalendar } from './components/calendar.js';
 import { registerDatePicker } from './components/date-picker.js';
+import { registerDateTimePicker } from './components/date-time-picker.js';
+import { registerTimePicker } from './components/time-picker.js';
 import { registerCommand } from './components/command.js';
 import { registerCombobox } from './components/combobox.js';
 import { registerInputOtp } from './components/input-otp.js';
@@ -63,6 +65,8 @@ export function install(Alpine) {
   registerDrawer(Alpine);
   registerCalendar(Alpine);
   registerDatePicker(Alpine);
+  registerDateTimePicker(Alpine);
+  registerTimePicker(Alpine);
   registerCommand(Alpine);
   registerCombobox(Alpine);
   registerInputOtp(Alpine);

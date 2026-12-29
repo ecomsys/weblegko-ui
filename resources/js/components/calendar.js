@@ -19,10 +19,17 @@ function todayParts() {
   return { year: now.getFullYear(), month: now.getMonth(), day: now.getDate() };
 }
 
+function cmpIso(a, b) {
+  return String(a).localeCompare(String(b));
+}
+
 export function registerCalendar(Alpine) {
   Alpine.data('uiCalendar', (options = {}) => ({
     rootEl: null,
+    mode: options.mode === 'range' ? 'range' : 'single',
     value: options.value || '',
+    rangeStart: options.start || options.rangeStart || '',
+    rangeEnd: options.end || options.rangeEnd || '',
     viewYear: 2026,
     viewMonth: 0,
     min: options.min || '',
@@ -30,26 +37,40 @@ export function registerCalendar(Alpine) {
     disabledDates: Array.isArray(options.disabled) ? options.disabled.map(String) : [],
     weekStartsOn: Number.isInteger(options.weekStartsOn) ? options.weekStartsOn : 0,
     showOutsideDays: options.showOutsideDays !== false,
+    locale: options.locale || '',
     focusedIso: '',
 
     init() {
       this.rootEl = this.$el;
-      const selected = parseIso(this.value);
+      const selected = this.mode === 'range' ? parseIso(this.rangeStart) : parseIso(this.value);
       const start = parseIso(options.month ? `${options.month}-01` : null) || selected || todayParts();
       this.viewYear = start.year;
       this.viewMonth = start.month;
       const today = todayParts();
-      let focusIso = this.value || toIso(today.year, today.month, today.day);
+      let focusIso = (this.mode === 'range' ? this.rangeStart : this.value) || toIso(today.year, today.month, today.day);
       const inView = (iso) => {
         const parsed = parseIso(iso);
         return parsed && parsed.year === this.viewYear && parsed.month === this.viewMonth;
       };
       if (!inView(focusIso)) focusIso = toIso(this.viewYear, this.viewMonth, 1);
       this.focusedIso = focusIso;
+      this.syncValue();
+    },
+
+    get localeTag() {
+      return this.locale || (typeof document !== 'undefined' ? document.documentElement?.lang : '') || 'en-US';
+    },
+
+    get prevLabel() {
+      return String(this.localeTag).toLowerCase().startsWith('ru') ? 'Предыдущий месяц' : 'Go to previous month';
+    },
+
+    get nextLabel() {
+      return String(this.localeTag).toLowerCase().startsWith('ru') ? 'Следующий месяц' : 'Go to next month';
     },
 
     get monthLabel() {
-      return new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(
+      return new Intl.DateTimeFormat(this.localeTag, { month: 'long', year: 'numeric' }).format(
         new Date(this.viewYear, this.viewMonth, 1)
       );
     },
@@ -58,7 +79,7 @@ export function registerCalendar(Alpine) {
       const labels = [];
       for (let i = 0; i < 7; i++) {
         const day = new Date(2024, 0, 7 + ((this.weekStartsOn + i) % 7));
-        labels.push(new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(day).slice(0, 2));
+        labels.push(new Intl.DateTimeFormat(this.localeTag, { weekday: 'short' }).format(day).slice(0, 2));
       }
       return labels;
     },
@@ -70,20 +91,37 @@ export function registerCalendar(Alpine) {
       const today = todayParts();
       const weeks = [];
 
+      const lo = this.rangeStart && this.rangeEnd
+        ? (cmpIso(this.rangeStart, this.rangeEnd) <= 0 ? this.rangeStart : this.rangeEnd)
+        : '';
+      const hi = this.rangeStart && this.rangeEnd
+        ? (cmpIso(this.rangeStart, this.rangeEnd) >= 0 ? this.rangeStart : this.rangeEnd)
+        : '';
+
       for (let w = 0; w < 6; w++) {
         const days = [];
         for (let d = 0; d < 7; d++) {
           const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7 + d);
           const dayIso = toIso(date.getFullYear(), date.getMonth(), date.getDate());
+          const rangeStart = this.mode === 'range' && dayIso === this.rangeStart;
+          const rangeEnd = this.mode === 'range' && !!this.rangeEnd && dayIso === this.rangeEnd;
+          const rangeMiddle = this.mode === 'range' && !!this.rangeStart && !!this.rangeEnd
+            && cmpIso(dayIso, lo) > 0 && cmpIso(dayIso, hi) < 0;
+          const selected = this.mode === 'single'
+            ? dayIso === this.value
+            : (rangeStart || rangeEnd);
           days.push({
             iso: dayIso,
             day: date.getDate(),
             outside: date.getMonth() !== this.viewMonth || date.getFullYear() !== this.viewYear,
             today: date.getFullYear() === today.year && date.getMonth() === today.month && date.getDate() === today.day,
-            selected: dayIso === this.value,
+            selected,
+            rangeStart,
+            rangeMiddle,
+            rangeEnd,
             disabled: this.isDisabled(dayIso),
             tabindex: dayIso === this.focusedIso ? 0 : -1,
-            ariaLabel: new Intl.DateTimeFormat('en-US', {
+            ariaLabel: new Intl.DateTimeFormat(this.localeTag, {
               weekday: 'long',
               month: 'long',
               day: 'numeric',
@@ -94,6 +132,44 @@ export function registerCalendar(Alpine) {
         weeks.push(days);
       }
       return weeks;
+    },
+
+    syncValue() {
+      if (this.mode !== 'range') return;
+      if (this.rangeStart && this.rangeEnd) {
+        const lo = cmpIso(this.rangeStart, this.rangeEnd) <= 0 ? this.rangeStart : this.rangeEnd;
+        const hi = cmpIso(this.rangeStart, this.rangeEnd) >= 0 ? this.rangeStart : this.rangeEnd;
+        this.value = `${lo}/${hi}`;
+      } else {
+        this.value = this.rangeStart || '';
+      }
+    },
+
+    // Позволяет внешнему компоненту (например, Date Time Picker) менять
+    // выбранную дату без пересоздания календаря.
+    setValueFromEvent(event) {
+      if (this.mode === 'range') return;
+      const raw = event?.detail?.value ?? '';
+      const next = raw ? String(raw).slice(0, 10) : '';
+      this.value = next;
+      if (!next) {
+        const today = todayParts();
+        const todayIso = toIso(today.year, today.month, today.day);
+        if (!this.isDisabled(todayIso)) {
+          this.focusedIso = todayIso;
+          this.viewYear = today.year;
+          this.viewMonth = today.month;
+        }
+        return;
+      }
+      const parsed = parseIso(next);
+      if (!parsed) {
+        this.value = '';
+        return;
+      }
+      this.focusedIso = next;
+      this.viewYear = parsed.year;
+      this.viewMonth = parsed.month;
     },
 
     isDisabled(dayIso) {
@@ -137,14 +213,39 @@ export function registerCalendar(Alpine) {
 
     select(day) {
       if (day.disabled) return;
-      this.value = day.iso;
+      if (this.mode === 'single') {
+        this.value = day.iso;
+        this.focusedIso = day.iso;
+        const parsed = parseIso(day.iso);
+        if (parsed && day.outside) {
+          this.viewYear = parsed.year;
+          this.viewMonth = parsed.month;
+        }
+        this.$dispatch('ui-calendar-change', { value: this.value });
+        this.$nextTick(() => this.focusFocused());
+        return;
+      }
+
+      // range mode
+      if (!this.rangeStart || (this.rangeStart && this.rangeEnd)) {
+        this.rangeStart = day.iso;
+        this.rangeEnd = '';
+      } else {
+        if (cmpIso(day.iso, this.rangeStart) < 0) {
+          this.rangeEnd = this.rangeStart;
+          this.rangeStart = day.iso;
+        } else {
+          this.rangeEnd = day.iso;
+        }
+      }
+      this.syncValue();
       this.focusedIso = day.iso;
       const parsed = parseIso(day.iso);
       if (parsed && day.outside) {
         this.viewYear = parsed.year;
         this.viewMonth = parsed.month;
       }
-      this.$dispatch('ui-calendar-change', { value: this.value });
+      this.$dispatch('ui-calendar-change', { value: this.value, start: this.rangeStart, end: this.rangeEnd });
       this.$nextTick(() => this.focusFocused());
     },
 
@@ -189,7 +290,6 @@ export function registerCalendar(Alpine) {
         if (this.min && toIso(target.getFullYear(), target.getMonth(), lastDay) < this.min) return;
         if (this.max && toIso(target.getFullYear(), target.getMonth(), 1) > this.max) return;
         if (this.isDisabled(iso)) {
-          // Ищем ближайший доступный день в целевом месяце.
           let found = null;
           for (let d = 1; d <= lastDay; d++) {
             const candidate = toIso(target.getFullYear(), target.getMonth(), d);
@@ -220,9 +320,17 @@ export function registerCalendar(Alpine) {
       }
       const finalIso = toIso(date.getFullYear(), date.getMonth(), date.getDate());
       if (this.isDisabled(finalIso)) return;
+      const viewChanged = this.viewYear !== date.getFullYear() || this.viewMonth !== date.getMonth();
       this.focusedIso = finalIso;
       this.viewYear = date.getFullYear();
       this.viewMonth = date.getMonth();
+      if (!viewChanged) {
+        const target = (this.rootEl ?? this.$el).querySelector(`[data-day="${finalIso}"]`);
+        if (target && !target.disabled && target.getClientRects().length > 0) {
+          target.focus();
+          return;
+        }
+      }
       this.$nextTick(() => this.focusFocused());
     },
   }));
