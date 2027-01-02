@@ -1,16 +1,16 @@
 <?php
-    $messages = [];
-    foreach ($errors as $error) {
-        if (is_array($error)) {
-            $error = $error['message'] ?? '';
-        }
-        $error = trim((string) $error);
-        if ($error !== '') {
-            $messages[] = $error;
-        }
+$messages = [];
+foreach ($errors as $error) {
+    if (is_array($error)) {
+        $error = $error['message'] ?? '';
     }
-    $messages = array_values(array_unique($messages));
-    $hasSlot = trim(strip_tags((string) $slot)) !== '';
+    $error = trim((string) $error);
+    if ($error !== '') {
+        $messages[] = $error;
+    }
+}
+$messages = array_values(array_unique($messages));
+$hasSlot = trim((string) $slot) !== '';
 ?>
 @if ($hasSlot || $messages !== [])
     <div role="alert" data-slot="field-error" {{ $attributes->twMerge(['text-sm font-normal text-destructive']) }}>

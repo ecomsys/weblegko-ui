@@ -38,6 +38,27 @@ import { registerQuestionnaire } from './components/questionnaire.js';
 import { registerChart } from './components/chart.js';
 import { registerProgress } from './components/progress.js';
 import { registerAlert } from './components/alert.js';
+import { registerGallery } from './components/gallery.js';
+import { registerLightbox } from './components/lightbox.js';
+import { registerRatingInput } from './components/rating-input.js';
+import { registerQuantitySelector } from './components/quantity-selector.js';
+import { registerColorSwatches } from './components/color-swatches.js';
+import { registerProductVariants } from './components/product-variants.js';
+import { registerBeforeAfterSlider } from './components/before-after-slider.js';
+import { registerProductComparison } from './components/product-comparison.js';
+import { registerImageCropper } from './components/image-cropper.js';
+import { registerVideoPlayer } from './components/video-player.js';
+import { registerFilePreview } from './components/file-preview.js';
+import { registerFileUpload } from './components/file-upload.js';
+import { registerDropzone } from './components/dropzone.js';
+import { registerPhoneInput } from './components/phone-input.js';
+import { registerPasswordStrength } from './components/password-strength.js';
+import { registerFormWizard } from './components/form-wizard.js';
+import { registerSignaturePad } from './components/signature-pad.js';
+import { registerCopyToClipboard } from './components/copy-to-clipboard.js';
+import { registerCountdown } from './components/countdown.js';
+import { registerStatsCounter } from './components/stats-counter.js';
+import { registerCookieConsent } from './components/cookie-consent.js';
 
 const installed = new WeakSet();
 
@@ -86,6 +107,27 @@ export function install(Alpine) {
   registerChart(Alpine);
   registerProgress(Alpine);
   registerAlert(Alpine);
+  registerGallery(Alpine);
+  registerLightbox(Alpine);
+  registerRatingInput(Alpine);
+  registerQuantitySelector(Alpine);
+  registerColorSwatches(Alpine);
+  registerProductVariants(Alpine);
+  registerBeforeAfterSlider(Alpine);
+  registerProductComparison(Alpine);
+  registerImageCropper(Alpine);
+  registerVideoPlayer(Alpine);
+  registerFilePreview(Alpine);
+  registerFileUpload(Alpine);
+  registerDropzone(Alpine);
+  registerPhoneInput(Alpine);
+  registerPasswordStrength(Alpine);
+  registerFormWizard(Alpine);
+  registerSignaturePad(Alpine);
+  registerCopyToClipboard(Alpine);
+  registerCountdown(Alpine);
+  registerStatsCounter(Alpine);
+  registerCookieConsent(Alpine);
 }
 
 if (typeof window !== 'undefined') {

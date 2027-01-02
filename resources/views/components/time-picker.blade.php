@@ -32,6 +32,41 @@
         'disabledTimes' => array_values($disabledTimes),
         'describedBy' => (string) $ariaDescribedby,
     ];
+
+    $initialTimeLabel = $placeholder;
+    $timeValue = trim((string) $value);
+    if ($timeValue !== '' && preg_match('/^(\d{1,2}):(\d{2})$/', $timeValue, $timeMatch)) {
+        $timeHour = (int) $timeMatch[1];
+        $timeMinute = (int) $timeMatch[2];
+        if ($timeHour <= 23 && $timeMinute <= 59) {
+            try {
+                $timeLocale = $locale ?: (function_exists('get_locale') ? get_locale() : 'en_US');
+                $timeLocale = str_replace('_', '-', (string) $timeLocale);
+                if ($timeLocale === '') {
+                    $timeLocale = 'en-US';
+                }
+                $timePattern = $hour12 ? 'h:mm a' : 'HH:mm';
+                $timeFormatter = new \IntlDateFormatter(
+                    $timeLocale,
+                    \IntlDateFormatter::NONE,
+                    \IntlDateFormatter::NONE,
+                    'UTC',
+                    \IntlDateFormatter::GREGORIAN,
+                    $timePattern
+                );
+                $timeDate = new \DateTime(
+                    sprintf('2024-01-01 %02d:%02d:00', $timeHour, $timeMinute),
+                    new \DateTimeZone('UTC')
+                );
+                $formatted = $timeFormatter->format($timeDate);
+                if ($formatted !== false && $formatted !== '') {
+                    $initialTimeLabel = $formatted;
+                }
+            } catch (\Throwable $e) {
+                $initialTimeLabel = $value;
+            }
+        }
+    }
 @endphp
 <div data-slot="time-picker"
     data-timezone="{{ $timezone }}"
@@ -60,10 +95,10 @@
         x-bind:title="label || null"
         @disabled($disabled) x-on:click="toggle()" x-on:keydown="onTriggerKeydown($event)"
         {{ $attributes->only('class')->twMerge(['flex h-8 w-full items-center justify-between gap-2 rounded-lg border border-border bg-background px-2.5 '.($clearable ? 'pe-14' : 'pe-8').' text-left text-sm font-medium whitespace-nowrap transition-all outline-none select-none hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40']) }}>
-        <span data-slot="time-picker-value" x-text="label || placeholder" x-bind:class="label ? '' : 'text-muted-foreground'" class="truncate"></span>
+        <span data-slot="time-picker-value" x-text="label || placeholder" x-bind:class="label ? '' : 'text-muted-foreground'" class="truncate">{{ $initialTimeLabel }}</span>
     </button>
     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center gap-1 pr-2.5">
-        <button type="button" data-slot="time-picker-clear" x-show="canClear" x-cloak
+        <button type="button" data-slot="time-picker-clear" {{ ($value && $clearable && !$disabled) ? '' : 'hidden' }} x-bind:hidden="!canClear"
             x-bind:aria-label="labels.clearValue" x-bind:title="labels.clearValue"
             x-on:click="clear()"
             class="pointer-events-auto inline-flex size-5 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
