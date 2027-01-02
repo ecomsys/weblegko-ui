@@ -33,6 +33,128 @@
         }
     }
 
+    $initialDateTimeLabel = $placeholder;
+    $dateTimeValue = trim((string) $value);
+    if ($dateTimeValue !== '' && preg_match('/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/', $dateTimeValue, $dateTimeMatch)) {
+        $dtYear = (int) $dateTimeMatch[1];
+        $dtMonth = (int) $dateTimeMatch[2];
+        $dtDay = (int) $dateTimeMatch[3];
+        $dtHour = isset($dateTimeMatch[4]) ? (int) $dateTimeMatch[4] : 0;
+        $dtMinute = isset($dateTimeMatch[5]) ? (int) $dateTimeMatch[5] : 0;
+        $dtHasTime = isset($dateTimeMatch[4]);
+        try {
+            $dtLocale = $locale ?: (function_exists('get_locale') ? get_locale() : 'en_US');
+            $dtLocale = str_replace('_', '-', (string) $dtLocale);
+            if ($dtLocale === '') {
+                $dtLocale = 'en-US';
+            }
+            $dtDate = new \DateTime(
+                sprintf('%04d-%02d-%02d %02d:%02d:00', $dtYear, $dtMonth, $dtDay, $dtHour, $dtMinute),
+                new \DateTimeZone('UTC')
+            );
+
+            if (trim((string) $format) !== '') {
+                $monthLongFmt = new \IntlDateFormatter($dtLocale, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, 'UTC', \IntlDateFormatter::GREGORIAN, 'MMMM');
+                $monthShortFmt = new \IntlDateFormatter($dtLocale, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, 'UTC', \IntlDateFormatter::GREGORIAN, 'MMM');
+                $weekdayLongFmt = new \IntlDateFormatter($dtLocale, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, 'UTC', \IntlDateFormatter::GREGORIAN, 'EEEE');
+                $weekdayShortFmt = new \IntlDateFormatter($dtLocale, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, 'UTC', \IntlDateFormatter::GREGORIAN, 'EEE');
+                $periodFmt = new \IntlDateFormatter($dtLocale, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, 'UTC', \IntlDateFormatter::GREGORIAN, 'a');
+                $monthLong = $monthLongFmt->format($dtDate);
+                $monthShort = $monthShortFmt->format($dtDate);
+                $weekdayLong = $weekdayLongFmt->format($dtDate);
+                $weekdayShort = $weekdayShortFmt->format($dtDate);
+                $period = $periodFmt->format($dtDate);
+                $hour12Value = $dtHour % 12 ?: 12;
+
+                $tokens = [
+                    'YYYY' => sprintf('%04d', $dtYear),
+                    'YY' => substr(sprintf('%04d', $dtYear), -2),
+                    'MMMM' => $monthLong,
+                    'MMM' => $monthShort,
+                    'MM' => sprintf('%02d', $dtMonth),
+                    'M' => (string) $dtMonth,
+                    'DD' => sprintf('%02d', $dtDay),
+                    'D' => (string) $dtDay,
+                    'dddd' => $weekdayLong,
+                    'ddd' => $weekdayShort,
+                    'HH' => sprintf('%02d', $dtHour),
+                    'H' => (string) $dtHour,
+                    'hh' => sprintf('%02d', $hour12Value),
+                    'h' => (string) $hour12Value,
+                    'mm' => sprintf('%02d', $dtMinute),
+                    'm' => (string) $dtMinute,
+                    'A' => strtoupper($period),
+                    'a' => strtolower($period),
+                ];
+
+                $chunks = preg_split('/(\[[^\]]*\])/', (string) $format, -1, PREG_SPLIT_DELIM_CAPTURE);
+                $result = '';
+                foreach ($chunks as $chunk) {
+                    if ($chunk === '') {
+                        continue;
+                    }
+                    if (str_starts_with($chunk, '[') && str_ends_with($chunk, ']')) {
+                        $result .= substr($chunk, 1, -1);
+                        continue;
+                    }
+                    $result .= preg_replace_callback(
+                        '/YYYY|YY|MMMM|MMM|MM|M|DD|D|dddd|ddd|HH|H|hh|h|mm|m|A|a/',
+                        static function (array $match) use ($tokens): string {
+                            return $tokens[$match[0]] ?? $match[0];
+                        },
+                        $chunk
+                    );
+                }
+                if ($result !== '') {
+                    $initialDateTimeLabel = $result;
+                }
+            } else {
+                $dtLocaleLower = strtolower(substr($dtLocale, 0, 2));
+                if ($dtLocaleLower === 'de') {
+                    $datePattern = "d. MMM yyyy";
+                } elseif ($dtLocaleLower === 'ru') {
+                    $datePattern = "d MMM yyyy 'г.'";
+                } else {
+                    $datePattern = "MMM d, yyyy";
+                }
+                $dateFmt = new \IntlDateFormatter(
+                    $dtLocale,
+                    \IntlDateFormatter::NONE,
+                    \IntlDateFormatter::NONE,
+                    'UTC',
+                    \IntlDateFormatter::GREGORIAN,
+                    $datePattern
+                );
+                $datePart = $dateFmt->format($dtDate);
+                if ($hour12) {
+                    $timeFmt = new \IntlDateFormatter(
+                        $dtLocale,
+                        \IntlDateFormatter::NONE,
+                        \IntlDateFormatter::NONE,
+                        'UTC',
+                        \IntlDateFormatter::GREGORIAN,
+                        'h:mm a'
+                    );
+                } else {
+                    $timeFmt = new \IntlDateFormatter(
+                        $dtLocale,
+                        \IntlDateFormatter::NONE,
+                        \IntlDateFormatter::NONE,
+                        'UTC',
+                        \IntlDateFormatter::GREGORIAN,
+                        'HH:mm'
+                    );
+                }
+                $timePart = $timeFmt->format($dtDate);
+                if ($datePart !== false && $datePart !== '' && $timePart !== false && $timePart !== '') {
+                    $initialDateTimeLabel = $datePart . ', ' . $timePart;
+                }
+            }
+        } catch (\Throwable $e) {
+            $initialDateTimeLabel = $value;
+        }
+    }
+
     $ariaLabel = $attributes->get('aria-label');
     $ariaLabelledby = $attributes->get('aria-labelledby');
     $ariaDescribedby = $attributes->get('aria-describedby');
@@ -86,10 +208,10 @@
         x-bind:title="label || null"
         @disabled($disabled) x-on:click="toggle()" x-on:keydown="onTriggerKeydown($event)"
         {{ $attributes->only('class')->twMerge(['flex h-8 w-full items-center justify-between gap-2 rounded-lg border border-border bg-background px-2.5 '.($clearable ? 'pe-14' : 'pe-8').' text-left text-sm font-medium whitespace-nowrap transition-all outline-none select-none hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40']) }}>
-        <span data-slot="date-time-picker-value" x-text="label || placeholder" x-bind:class="label ? '' : 'text-muted-foreground'" class="truncate"></span>
+        <span data-slot="date-time-picker-value" x-text="label || placeholder" x-bind:class="label ? '' : 'text-muted-foreground'" class="truncate">{{ $initialDateTimeLabel }}</span>
     </button>
     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center gap-1 pr-2.5">
-        <button type="button" data-slot="date-time-picker-clear" x-show="canClear" x-cloak
+        <button type="button" data-slot="date-time-picker-clear" {{ ($value && $clearable && !$disabled) ? '' : 'hidden' }} x-bind:hidden="!canClear"
             x-bind:aria-label="labels.clearValue" x-bind:title="labels.clearValue"
             x-on:click="clear()"
             class="pointer-events-auto inline-flex size-5 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">

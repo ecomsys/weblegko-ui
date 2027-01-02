@@ -4,9 +4,7 @@ namespace Weblegko\UI\Components;
 
 class Field extends Component
 {
-    public function __construct(public string $orientation = 'vertical', public bool $invalid = false)
-    {
-    }
+    public function __construct(public string $orientation = 'vertical', public bool $invalid = false) {}
 
     public function classes(): string
     {

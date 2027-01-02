@@ -388,7 +388,8 @@
     }
 
     [data-slot="sidebar"][data-collapsible="icon"][data-state="collapsed"] [data-sidebar="content"] {
-        overflow: hidden;
+        overflow-x: hidden;
+        overflow-y: auto;
     }
 }
 
